@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 11 Practice Benchmark</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #f7f7f7;
+      color: #1f1f1f;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 6px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin: 0 0 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+
+    .unit {
+      color: #666;
+      font-size: 12px;
+      margin: -6px 0 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eee;
+      text-align: right;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: #555;
+      font-weight: 600;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    svg text {
+      fill: #666;
+      font-size: 11px;
+    }
+
+    details {
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: #555;
+      font-size: 12px;
+    }
+
+    .tooltip {
+      position: fixed;
+      display: none;
+      pointer-events: none;
+      background: #fff;
+      border: 1px solid #d4d4d4;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lab 11 Practice Benchmark</h1>
+    <p class="subtitle">Jana Ahmed &mdash; 202301800</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Cache: 40,000 requests on 4 servers (1% writes, 2% missing ids)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>L1</th>
+              <th>L1 hits</th>
+              <th>L2 hits</th>
+              <th>Loader calls</th>
+              <th>Negative hits</th>
+              <th>Stale reads</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>off</td>
+              <td>0.0%</td>
+              <td>71.7%</td>
+              <td>11,218</td>
+              <td>74</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>50 entries</td>
+              <td>27.5%</td>
+              <td>44.2%</td>
+              <td>11,217</td>
+              <td>74</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>500 entries</td>
+              <td>30.9%</td>
+              <td>40.8%</td>
+              <td>11,214</td>
+              <td>74</td>
+              <td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Single flight</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Loader calls</th>
+              <th>Wall time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>32 threads, one cold key, 0.2 s loader</td>
+              <td>1</td>
+              <td>214 ms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Loader calls per 100 reads (L1 = 50 entries)</h2>
+        <p class="unit">loads per 100 reads</p>
+        <svg id="loads-chart" viewBox="0 0 600 220" role="img" aria-label="Loader calls per 100 reads"></svg>
+        <details>
+          <summary>Show table</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Time (s)</th>
+                <th>Loader calls</th>
+              </tr>
+            </thead>
+            <tbody id="loads-table"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Learned index vs. B+tree (64 keys per leaf)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Keys</th>
+              <th>eps</th>
+              <th>Segments</th>
+              <th>B+tree leaves</th>
+              <th>Avg probes</th>
+              <th>log2(n)</th>
+              <th>Build</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>sequential</td>
+              <td>8</td>
+              <td>1</td>
+              <td>3,125</td>
+              <td>1.0</td>
+              <td>17.6</td>
+              <td>0.09 s</td>
+            </tr>
+            <tr>
+              <td>sequential</td>
+              <td>64</td>
+              <td>1</td>
+              <td>3,125</td>
+              <td>1.0</td>
+              <td>17.6</td>
+              <td>0.10 s</td>
+            </tr>
+            <tr>
+              <td>uniform</td>
+              <td>8</td>
+              <td>1,035</td>
+              <td>3,125</td>
+              <td>3.3</td>
+              <td>17.6</td>
+              <td>0.21 s</td>
+            </tr>
+            <tr>
+              <td>uniform</td>
+              <td>64</td>
+              <td>17</td>
+              <td>3,125</td>
+              <td>6.1</td>
+              <td>17.6</td>
+              <td>0.19 s</td>
+            </tr>
+            <tr>
+              <td>lognormal</td>
+              <td>8</td>
+              <td>1,037</td>
+              <td>3,125</td>
+              <td>3.3</td>
+              <td>17.6</td>
+              <td>0.10 s</td>
+            </tr>
+            <tr>
+              <td>lognormal</td>
+              <td>64</td>
+              <td>60</td>
+              <td>3,125</td>
+              <td>6.1</td>
+              <td>17.6</td>
+              <td>0.11 s</td>
+            </tr>
+            <tr>
+              <td>uniform + 5,000 inserts</td>
+              <td>32</td>
+              <td>20</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td>5 retrains</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const times = [
+      10, 20, 30, 40, 50, 60, 71, 81, 91, 101,
+      111, 121, 131, 141, 151, 162, 172, 182, 192, 202,
+      212, 222, 232, 242, 252, 262, 272, 283, 293, 303,
+      313, 323, 333, 343, 353, 363, 373, 384, 394
+    ];
+
+    const loads = [
+      52.0, 39.0, 35.1, 30.8, 29.0, 25.7, 26.6, 21.5, 25.4, 26.8,
+      24.0, 27.8, 32.1, 30.8, 29.2, 28.1, 26.0, 27.3, 27.0, 26.0,
+      23.9, 28.1, 26.8, 29.4, 27.3, 28.9, 28.3, 28.1, 29.7, 28.5,
+      25.0, 23.9, 25.0, 24.1, 28.9, 26.3, 26.4, 29.3, 27.0
+    ];
+
+    // Fill the table view under the chart
+    const tbody = document.getElementById("loads-table");
+    times.forEach((t, i) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${t}</td><td>${loads[i].toFixed(1)}</td>`;
+      tbody.appendChild(row);
+    });
+
+    // Draw the SVG line chart
+    const svg = document.getElementById("loads-chart");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const left = 44;
+    const right = 580;
+    const topY = 12;
+    const bottomY = 190;
+    const maxVal = 100;
+
+    function addEl(tag, attrs, text) {
+      const el = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      if (text !== undefined) {
+        el.textContent = text;
+      }
+      svg.appendChild(el);
+      return el;
+    }
+
+    // Horizontal grid lines and Y labels
+    [0, 25, 50, 75, 100].forEach(val => {
+      const y = bottomY - (val / maxVal) * (bottomY - topY);
+      addEl("line", {
+        x1: left,
+        x2: right,
+        y1: y,
+        y2: y,
+        stroke: val === 0 ? "#b8b8b8" : "#e8e8e8"
+      });
+      addEl("text", { x: left - 8, y: y + 4, "text-anchor": "end" }, val);
+    });
+
+    // Data line
+    const points = times.map((_, i) => {
+      const x = left + (i / (times.length - 1)) * (right - left);
+      const y = bottomY - (loads[i] / maxVal) * (bottomY - topY);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+    addEl("polyline", {
+      points: points,
+      fill: "none",
+      stroke: "#257de0",
+      "stroke-width": 2,
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round"
+    });
+
+    // Hover guide and tooltip
+    const guide = addEl("line", {
+      x1: 0,
+      x2: 0,
+      y1: topY,
+      y2: bottomY,
+      stroke: "#888",
+      "stroke-dasharray": "3 3",
+      style: "display: none;"
+    });
+
+    const tooltip = document.getElementById("tooltip");
+    const hitArea = addEl("rect", {
+      x: left,
+      y: topY,
+      width: right - left,
+      height: bottomY - topY,
+      fill: "transparent"
+    });
+
+    hitArea.addEventListener("pointermove", event => {
+      const box = svg.getBoundingClientRect();
+      const mouseX = (event.clientX - box.left) * (600 / box.width);
+      const ratio = (mouseX - left) / (right - left);
+      const index = Math.max(0, Math.min(times.length - 1, Math.round(ratio * (times.length - 1))));
+      const x = left + (index / (times.length - 1)) * (right - left);
+
+      guide.setAttribute("x1", x);
+      guide.setAttribute("x2", x);
+      guide.style.display = "block";
+
+      tooltip.innerHTML = `<strong>t = ${times[index]} s</strong><br>${loads[index].toFixed(1)} loads per 100 reads`;
+      tooltip.style.display = "block";
+      tooltip.style.left = `${event.clientX + 12}px`;
+      tooltip.style.top = `${event.clientY + 12}px`;
+    });
+
+    hitArea.addEventListener("pointerleave", () => {
+      guide.style.display = "none";
+      tooltip.style.display = "none";
+    });
+  </script>
+</body>
+</html>
